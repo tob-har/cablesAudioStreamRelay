@@ -1,4 +1,3 @@
-export const MAX_LISTENERS = 16;
 export const MAX_MESSAGE_BYTES = 64 * 1024;
 export const tokenPattern = /^[a-zA-Z0-9_-]{43}$/;
 export const clientPattern = /^(publisher|listener)-[a-zA-Z0-9_-]{12}$/;

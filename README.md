@@ -45,6 +45,9 @@ typing the same name. The name itself never appears in URLs or logs.
   on mismatch. Listeners need no password.
 - **One publisher per room.** A second sender on the same room is refused, so
   nobody can clash with a live broadcast.
+- **No listener limit.** Any number of receivers can join a room. The relay only
+  forwards signaling, so the real ceiling is the sender's upload bandwidth and
+  per-listener encode cost, not the Worker.
 - If `PUBLISH_PASSWORD` is **not** set, publishing is open too. That is handy
   for local testing — set the secret before exposing the Worker publicly.
 
@@ -59,6 +62,26 @@ transports audio, and no TURN fallback exists — so audio is always peer to pee
 Direct connections can fail behind symmetric NAT, carrier-grade NAT, corporate
 firewalls, or blocked UDP. This is intentional: adding TURN would relay audio
 through an online service.
+
+## Room lifetime
+
+A room is not a stored object. The room id is just `base64url(SHA-256(name))` —
+an address, not a saved record — and Cloudflare creates the `SignalingRoom`
+Durable Object on demand when the first participant connects.
+
+This relay's room writes **no persistent storage**: it only holds the live
+WebSocket connections in memory. So:
+
+- While a room has at least one connected participant, the Durable Object stays
+  in memory (it may hibernate when idle; per-socket metadata survives via the
+  socket's serialized attachment).
+- When the sender stops and the last listener leaves, every socket closes. The
+  object then has no connections and no stored data, and Cloudflare evicts it
+  from memory automatically within minutes.
+- **Nothing is left over:** no stored data, no directory entry (there is no
+  public stream list), no alarms, and therefore no ongoing cost. Reconnecting
+  with the same room name spins up a fresh object instantly; in between, the room
+  effectively does not exist.
 
 ## Runtime
 
@@ -102,6 +125,28 @@ mise exec -- npm run password
 Wrangler prompts for the value and applies it to the live Worker immediately, no
 redeploy needed. Alternatively set `PUBLISH_PASSWORD` as an encrypted **Secret**
 under **Workers & Pages → your Worker → Settings → Variables and Secrets**.
+
+### Windows / Linux (or without mise)
+
+The deploy is cross-platform — Node, npm, and Wrangler all run on macOS, Linux,
+and Windows, and the Cloudflare login/deploy/secret steps are identical
+everywhere. `mise` is only a convenience that pins Node 24.16.0; the `mise exec
+--` prefix does nothing more than select that Node version.
+
+If you don't use `mise`, install Node.js 24.x yourself
+([nodejs.org](https://nodejs.org)) and run the bare commands from the project
+root:
+
+```bash
+npm install
+npx wrangler login
+npm run deploy
+npm run password
+```
+
+(Linux users can also install `mise` and follow the macOS steps verbatim;
+Windows users can do the same under WSL.) The `.npmrc` `ignore-scripts` line is a
+macOS-Apple-Silicon optimization and is harmless on other platforms.
 
 ## Local development
 

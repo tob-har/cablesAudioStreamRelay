@@ -1,6 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
 import {
-  MAX_LISTENERS,
   parseClient,
   parseSignal,
   secretsEqual,
@@ -74,9 +73,8 @@ export class SignalingRoom extends DurableObject {
     if (client.role === "publisher" && sockets.some((socket) => state(socket)?.role === "publisher")) {
       return json({ error: "A publisher is already connected" }, 409);
     }
-    if (client.role === "listener" && sockets.filter((socket) => state(socket)?.role === "listener").length >= MAX_LISTENERS) {
-      return json({ error: "Listener limit reached" }, 429);
-    }
+    // No listener cap: the practical limit is the sender's upload bandwidth and
+    // per-listener encode cost, not the relay (which only forwards signaling).
 
     const pair = new WebSocketPair();
     const [browser, server] = Object.values(pair);
