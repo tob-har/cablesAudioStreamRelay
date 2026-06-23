@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Worker name: becomes the deployed Worker's name and the
+  // https://<name>.<your-subdomain>.workers.dev URL. Change this to your own
+  // unique name before the first deployment.
+  "name": "audio-stream-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-08",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOMS",
+        "class_name": "SignalingRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "SignalingRoom"
+      ]
+    }
+  ]
+}
