@@ -2,7 +2,7 @@
 
 A minimal WebRTC signaling relay for direct, low-latency stereo audio between
 [cables.gl](https://cables.gl) patches. It is the backend for the
-`Ops.Cylvester.AudioStreamSend` and `Ops.Cylvester.AudioStreamReceive` ops.
+`Ops.Team.AudioStreaming.AudioStreamSend` and `Ops.Team.AudioStreaming.AudioStreamReceive` ops.
 
 The complete relay deploys as one Cloudflare Worker on the free tier. No custom
 domain, SFU, TURN server, VPS, or audio relay is required. Audio never touches
