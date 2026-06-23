@@ -3,7 +3,7 @@
   // Worker name: becomes the deployed Worker's name and the
   // https://<name>.<your-subdomain>.workers.dev URL. Change this to your own
   // unique name before the first deployment.
-  "name": "audio-stream-relay",
+  "name": "cables-audio-stream-relay",
   "main": "src/index.js",
   "compatibility_date": "2026-06-08",
   "workers_dev": true,

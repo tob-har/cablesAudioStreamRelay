@@ -65,7 +65,7 @@ through an online service.
 The project pins Node.js 24.16.0 LTS in `.mise.toml`.
 
 ```bash
-cd /path/to/audioStreamRelay
+cd /path/to/cablesAudioStreamRelay
 mise trust
 mise install
 mise exec -- node --version
