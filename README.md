@@ -8,9 +8,6 @@ The complete relay deploys as one Cloudflare Worker on the free tier. No custom
 domain, SFU, TURN server, VPS, or audio relay is required. Audio never touches
 the Worker — only WebRTC offers, answers, and ICE candidates pass through it.
 
-This repository is a stripped-down sibling of the `internetAudioStream` project:
-the sender/listener website, public stream directory, and HMAC ticket flow are
-removed. What remains is pure signaling plus one shared publish password.
 
 ## Architecture
 
@@ -38,7 +35,7 @@ typing the same name. The name itself never appears in URLs or logs.
 ## Room model and authorization
 
 - **Listening is open.** Anyone who knows the relay URL and a room name can
-  receive that room. This matches the original project's design.
+  receive that room.
 - **Publishing is gated by one shared password.** When the `PUBLISH_PASSWORD`
   secret is set, a publisher WebSocket connection is rejected (HTTP 403) unless
   it presents the matching password, compared timing-safely with a ~0.8 s delay
@@ -123,7 +120,7 @@ mise exec -- npm run password
 ```
 
 Wrangler prompts for the value and applies it to the live Worker immediately, no
-redeploy needed. Alternatively set `PUBLISH_PASSWORD` as an encrypted **Secret**
+redeploy needed. Alternatively set on the cloudflare website in your space `PUBLISH_PASSWORD` as an encrypted **Secret**
 under **Workers & Pages → your Worker → Settings → Variables and Secrets**.
 
 ### Windows / Linux (or without mise)
